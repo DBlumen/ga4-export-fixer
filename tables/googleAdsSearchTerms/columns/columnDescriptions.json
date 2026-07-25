@@ -1,0 +1,20 @@
+{
+  "date": "The date the search-term activity occurred (segments_date), in the account time zone.",
+  "campaign_id": "Google Ads campaign ID.",
+  "campaign_name": "Google Ads campaign name, from the latest Campaign dimension snapshot.",
+  "ad_group_id": "Google Ads ad group ID.",
+  "ad_group_name": "Google Ads ad group name, from the latest AdGroup dimension snapshot.",
+  "keyword": "The bidded keyword text that matched the search term, from the latest Keyword dimension snapshot.",
+  "keyword_match_type": "Match type of the bidded keyword (EXACT, PHRASE, BROAD).",
+  "search_term": "The actual search query a user entered that triggered the ad.",
+  "search_term_match_type": "How the search term matched the keyword for this row (segments_search_term_match_type).",
+  "ad_network_type": "Ad network the impression served on (e.g. SEARCH, SEARCH_PARTNERS, CONTENT). Off by default; enable as a breakdown dimension via config.extraDimensions.",
+  "device": "Device category (e.g. MOBILE, DESKTOP, TABLET). Off by default; enable as a breakdown dimension via config.extraDimensions.",
+  "impressions": "Total impressions, summed to the report grain.",
+  "clicks": "Total clicks, summed to the report grain.",
+  "ctr": "Click-through rate, derived as sum(clicks) / sum(impressions) at the report grain.",
+  "conversions": "Total conversions (may be fractional; Google Ads attributes fractional conversions), summed to the report grain.",
+  "conversion_rate": "Conversion rate, derived as sum(conversions) / sum(clicks) at the report grain.",
+  "data_is_final": "TRUE when the row's date is older than the configured refresh window and is not expected to change; FALSE for recent rows still subject to backfill.",
+  "row_inserted_timestamp": "Timestamp when this row was written by the pipeline run."
+}

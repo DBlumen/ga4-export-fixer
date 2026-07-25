@@ -4,5 +4,7 @@ module.exports = {
   ...require('./dateFilters'),
   ...require('./urlParsing'),
   ...require('./aggregation'),
-  ...require('./ga4Transforms')
+  ...require('./ga4Transforms'),
+  ...require('./googleAdsSource'),
+  ...require('./googleAdsTransforms')
 };

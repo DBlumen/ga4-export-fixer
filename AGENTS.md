@@ -45,6 +45,15 @@ When asked to generate documentation, only generate the JSDoc comment above the 
 
 Adding a column to the generated SQL requires a matching entry in **all three** JSON files under `tables/<tableName>/columns/`: `columnDescriptions.json`, `columnLineage.json`, `columnTypicalUse.json`. Missing entries silently produce incomplete documentation. Follow the GA4 documentation, GA4 BigQuery export documentation, and the transformation SQL logic as the source of truth.
 
+## Google Ads table modules
+
+The `googleAds.*` modules (`tables/googleAdsSearchTerms/`, `tables/googleAdsClicks/`) shape the Google Ads BigQuery Data Transfer export. Conventions specific to them:
+
+- **No `sourceTable`.** They take a `source: { dataset, customerId }` descriptor and build each `ads_<Report>_<CID>` FQN via `helpers.googleAdsSourceTable`. Because they have no single `sourceTable`, they supply output naming through the `tableModule.getTableNaming(mergedConfig)` hook in `createTable.js` (GA4 falls back to the `sourceTable`-derived naming). `utils.setDataformContext` only touches `sourceTable` when it is defined.
+- **`sourceTableType: 'GOOGLE_ADS_TRANSFER'`** routes pre-operations: the GA4 export-type variables in `preOperations.js` guard on `'GA4_EXPORT'` and are skipped. The output date column is `config.dateColumn` (`'date'` for Google Ads), consumed by `preOperations.js` as `config.dateColumn || constants.DATE_COLUMN`.
+- **Dimension joins use the latest snapshot.** Dimension views are daily snapshots; filter `helpers.googleAdsLatestSnapshotFilter` (`_DATA_DATE = _LATEST_DATE`) for one current row per entity. Stats views satisfy `_DATA_DATE = segments_date` with no re-import duplication, so no dedupe is needed.
+- **Protected columns.** `date` and `data_is_final` cannot be dropped via `excludedColumns` (they are required for partitioning / incremental refresh). Validation rejects them.
+
 ## Dataform pre_operations
 
 GA4 export priority is daily > fresh > intraday. When export types overlap on a given day, the highest-priority one wins.

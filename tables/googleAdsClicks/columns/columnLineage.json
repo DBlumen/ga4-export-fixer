@@ -1,0 +1,16 @@
+{
+  "gclid": { "source": "google_ads_export", "note": "ClickStats.click_view_gclid" },
+  "date": { "source": "google_ads_export", "note": "ClickStats.segments_date" },
+  "campaign_id": { "source": "google_ads_export", "note": "ClickStats.campaign_id" },
+  "campaign_name": { "source": "derived", "note": "Joined from the latest Campaign snapshot on campaign_id" },
+  "ad_group_id": { "source": "google_ads_export", "note": "ClickStats.ad_group_id" },
+  "ad_group_name": { "source": "derived", "note": "Joined from the latest AdGroup snapshot on ad_group_id" },
+  "keyword": { "source": "google_ads_export", "note": "ClickStats.click_view_keyword_info_text" },
+  "keyword_match_type": { "source": "google_ads_export", "note": "ClickStats.click_view_keyword_info_match_type" },
+  "ad_network_type": { "source": "google_ads_export", "note": "ClickStats.segments_ad_network_type" },
+  "click_type": { "source": "google_ads_export", "note": "ClickStats.segments_click_type" },
+  "device": { "source": "google_ads_export", "note": "ClickStats.segments_device" },
+  "clicks": { "source": "google_ads_export", "note": "ClickStats.metrics_clicks" },
+  "data_is_final": { "source": "derived", "note": "date older than the refresh-window day threshold" },
+  "row_inserted_timestamp": { "source": "derived", "note": "current_timestamp() at write time" }
+}

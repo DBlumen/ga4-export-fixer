@@ -1,0 +1,20 @@
+{
+  "date": { "source": "google_ads_export", "note": "SearchQueryStats.segments_date" },
+  "campaign_id": { "source": "google_ads_export", "note": "SearchQueryStats.campaign_id" },
+  "campaign_name": { "source": "derived", "note": "Joined from the latest Campaign snapshot on campaign_id" },
+  "ad_group_id": { "source": "google_ads_export", "note": "SearchQueryStats.ad_group_id" },
+  "ad_group_name": { "source": "derived", "note": "Joined from the latest AdGroup snapshot on ad_group_id" },
+  "keyword": { "source": "derived", "note": "Joined from the latest Keyword snapshot on {ad_group_id}~{criterion_id}" },
+  "keyword_match_type": { "source": "derived", "note": "Keyword.ad_group_criterion_keyword_match_type via the criterion join" },
+  "search_term": { "source": "google_ads_export", "note": "SearchQueryStats.search_term_view_search_term" },
+  "search_term_match_type": { "source": "google_ads_export", "note": "SearchQueryStats.segments_search_term_match_type" },
+  "ad_network_type": { "source": "google_ads_export", "note": "SearchQueryStats.segments_ad_network_type" },
+  "device": { "source": "google_ads_export", "note": "SearchQueryStats.segments_device" },
+  "impressions": { "source": "google_ads_export", "note": "sum(SearchQueryStats.metrics_impressions) at the report grain" },
+  "clicks": { "source": "google_ads_export", "note": "sum(SearchQueryStats.metrics_clicks) at the report grain" },
+  "ctr": { "source": "derived", "note": "safe_divide(sum(metrics_clicks), sum(metrics_impressions))" },
+  "conversions": { "source": "google_ads_export", "note": "sum(SearchQueryStats.metrics_conversions) at the report grain" },
+  "conversion_rate": { "source": "derived", "note": "safe_divide(sum(metrics_conversions), sum(metrics_clicks))" },
+  "data_is_final": { "source": "derived", "note": "date older than the refresh-window day threshold" },
+  "row_inserted_timestamp": { "source": "derived", "note": "current_timestamp() at write time" }
+}

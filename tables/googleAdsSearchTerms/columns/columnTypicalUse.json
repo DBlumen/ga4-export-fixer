@@ -1,0 +1,20 @@
+{
+  "date": "Partition column; filter and group reporting by day.",
+  "campaign_id": "Stable join key to other Google Ads tables; group performance by campaign.",
+  "campaign_name": "Human-readable campaign label for dashboards.",
+  "ad_group_id": "Join key; group performance by ad group.",
+  "ad_group_name": "Human-readable ad group label for dashboards.",
+  "keyword": "Analyze which bidded keywords drive search-term traffic.",
+  "keyword_match_type": "Segment performance by keyword match type.",
+  "search_term": "Find high/low performing user queries; build negative-keyword lists.",
+  "search_term_match_type": "Understand how loosely queries matched keywords.",
+  "ad_network_type": "Split Search vs Search Partners vs Display performance.",
+  "device": "Compare performance across device categories.",
+  "impressions": "Volume metric; numerator/denominator for rates.",
+  "clicks": "Engagement metric; numerator for CTR.",
+  "ctr": "Headline efficiency metric for search terms and keywords.",
+  "conversions": "Outcome metric; numerator for conversion rate.",
+  "conversion_rate": "Efficiency metric for turning clicks into conversions.",
+  "data_is_final": "Filter to data_is_final = true for stable historical reporting; recent rows may still change.",
+  "row_inserted_timestamp": "Audit/debugging; identify when a row was last written."
+}

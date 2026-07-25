@@ -1,0 +1,16 @@
+{
+  "gclid": "Google Click Identifier for the ad click. Join key to the GA4 export (GA4 sessions carry the gclid) to attribute ad campaign context to on-site behavior.",
+  "date": "The date the click occurred (segments_date), in the account time zone.",
+  "campaign_id": "Google Ads campaign ID for the click.",
+  "campaign_name": "Google Ads campaign name, from the latest Campaign dimension snapshot.",
+  "ad_group_id": "Google Ads ad group ID for the click.",
+  "ad_group_name": "Google Ads ad group name, from the latest AdGroup dimension snapshot.",
+  "keyword": "The keyword text associated with the click (click_view_keyword_info_text).",
+  "keyword_match_type": "Match type of the keyword associated with the click (EXACT, PHRASE, BROAD).",
+  "ad_network_type": "Ad network the click came from (e.g. SEARCH, SEARCH_PARTNERS, CONTENT).",
+  "click_type": "Google Ads click type (e.g. URL_CLICKS, product/sitelink click types).",
+  "device": "Device category the click occurred on (e.g. MOBILE, DESKTOP, TABLET).",
+  "clicks": "Click count for the row (1 for click-level rows).",
+  "data_is_final": "TRUE when the row's date is older than the configured refresh window and is not expected to change; FALSE for recent rows still subject to backfill.",
+  "row_inserted_timestamp": "Timestamp when this row was written by the pipeline run."
+}

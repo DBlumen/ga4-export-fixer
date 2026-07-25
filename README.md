@@ -28,6 +28,8 @@ The goal of the package is to **speed up development** when building data models
   - [Assertions](#assertions)
   - [Creating Incremental Downstream Tables from `ga4_events_enhanced`](#creating-incremental-downstream-tables-from-ga4_events_enhanced)
   - [Helpers](#helpers)
+- [Google Ads Data Transfer Tables](#google-ads-data-transfer-tables)
+  - [Configuration](#configuration)
 - [License](#license)
 <!-- /TOC -->
 
@@ -841,6 +843,44 @@ const { helpers } = require('ga4-export-fixer');
 | ------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `isFinalData` | `isFinalData('DAY_THRESHOLD', 3)` | Returns SQL that evaluates to `true` when data is final. `'DAY_THRESHOLD'` uses days since event (`dayThreshold` is required and must be a non-negative integer); `'EXPORT_TYPE'` checks table suffix |
 
+
+## Google Ads Data Transfer Tables
+
+In addition to the GA4 export, the package can shape the **Google Ads BigQuery Data Transfer** export into clean, incremental tables under the `googleAds` namespace. Unlike the GA4 export (a single `events_*` table), the Google Ads transfer writes many tables per customer id (CID) — daily-snapshot dimension views (`ads_Campaign_<CID>`, `ads_AdGroup_<CID>`, `ads_Keyword_<CID>`) and stats views (`ads_SearchQueryStats_<CID>`, `ads_ClickStats_<CID>`). These modules join and shape them.
+
+Two tables are available:
+
+- **`googleAds.searchTerms`** — a denormalized search-terms report with campaign, ad group, and keyword names joined in, and derived `ctr` / `conversion_rate`. Metrics are **aggregated** to the grain of the included dimensions (by default: day × campaign × ad group × keyword × search term). Roll the grain up by excluding dimensions, or break it down further with `extraDimensions`. For standalone reporting in BI tools.
+- **`googleAds.clicks`** — a `gclid`-grained bridge table (gclid → campaign / ad group / keyword context) for joining Google Ads to the GA4 export, since GA4 sessions carry the gclid.
+
+### Configuration
+
+Instead of GA4's single `sourceTable`, Google Ads modules take a `source` descriptor pointing at the transfer dataset and the account CID:
+
+```javascript
+const { googleAds } = require('ga4-export-fixer');
+
+const config = {
+  source: {
+    dataset: 'my-project.google_ads_dataset', // 'project.dataset' string or { project, dataset }
+    customerId: '1234567890',                  // Google Ads CID (dashes are stripped)
+  },
+  // a date is "final" once older than this many days (the Google Ads refresh window)
+  dataIsFinal: { detectionMethod: 'DAY_THRESHOLD', dayThreshold: 7 },
+  // searchTerms: exclude a dimension to roll the grain up (metrics re-summed), or a metric to drop it
+  excludedColumns: [],
+  // searchTerms only: opt-in segment breakdowns — 'device' and/or 'ad_network_type'
+  extraDimensions: [],
+};
+
+// JS deployment
+googleAds.searchTerms.createTable(publish, config);
+googleAds.clicks.createTable(publish, config);
+```
+
+The output tables default to `<transfer_dataset>.google_ads_search_terms_<CID>` and `<transfer_dataset>.google_ads_clicks_<CID>` (override via `dataformTableConfig.schema` / `.name`). Incremental refresh, `data_is_final`, `customSteps`, and `setPreOperations()` work the same way as for the GA4 table.
+
+> **Note:** MCC / multi-account handling, keyword- and campaign-grain rollups, cost metrics, and segment breakdowns are planned. See [design_docs/planned/google-ads-transfer-support.md](design_docs/planned/google-ads-transfer-support.md).
 
 ## License
 

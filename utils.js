@@ -379,13 +379,18 @@ const isDataformTableReferenceObject = (obj) => {
  * @throws {Error} If `sourceTable` is not a valid Dataform reference object or a correctly formatted string.
  */
 const setDataformContext = (ctx, config) => {
-    // if the sourceTable is a Dataform reference, use ctx.ref() to reference to it
-    if (isDataformTableReferenceObject(config.sourceTable)) {
-        config.sourceTable = ctx.ref(config.sourceTable);
-    } else {
-        // if the sourceTable is not a Dataform reference, it must be a string in the format '`project.dataset.table`'
-        if (typeof config.sourceTable !== 'string' || !/^`[^\.]+\.[^\.]+\.[^\.]+`$/.test(config.sourceTable)) {
-            throw new Error(`Failed to set Dataform context: config.sourceTable must be a Dataform table reference or a string in the format 'project.dataset.table'. Received: ${JSON.stringify(config.sourceTable)}`);
+    // Some table modules (e.g. Google Ads) don't use a single `sourceTable` — they build
+    // several source references internally from a `source` descriptor. Only resolve/validate
+    // `sourceTable` when the module actually declares one.
+    if (config.sourceTable !== undefined) {
+        // if the sourceTable is a Dataform reference, use ctx.ref() to reference to it
+        if (isDataformTableReferenceObject(config.sourceTable)) {
+            config.sourceTable = ctx.ref(config.sourceTable);
+        } else {
+            // if the sourceTable is not a Dataform reference, it must be a string in the format '`project.dataset.table`'
+            if (typeof config.sourceTable !== 'string' || !/^`[^\.]+\.[^\.]+\.[^\.]+`$/.test(config.sourceTable)) {
+                throw new Error(`Failed to set Dataform context: config.sourceTable must be a Dataform table reference or a string in the format 'project.dataset.table'. Received: ${JSON.stringify(config.sourceTable)}`);
+            }
         }
     }
 

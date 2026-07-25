@@ -29,7 +29,16 @@ const createTable = (dataformPublish, userConfig, tableModule, options) => {
     const mergedConfig = utils.mergeSQLConfigurations(tableModule.defaultConfig, userConfig);
     tableModule.validate(mergedConfig, { skipDataformContextFields: true });
 
-    const dataset = utils.getDatasetName(mergedConfig.sourceTable);
+    // Output naming (schema + table name). Modules built on a single `sourceTable`
+    // (e.g. GA4) derive it from the source dataset. Modules that read several source
+    // tables and have no single `sourceTable` (e.g. Google Ads, which joins multiple
+    // transfer tables) supply their own naming via `getTableNaming(mergedConfig)`.
+    const naming = typeof tableModule.getTableNaming === 'function'
+        ? tableModule.getTableNaming(mergedConfig)
+        : (() => {
+            const dataset = utils.getDatasetName(mergedConfig.sourceTable);
+            return { schema: dataset, name: `${tableModule.defaultTableName}_${dataset.replace('analytics_', '')}` };
+        })();
 
     // Build dataformTableConfig: static defaults → dynamic fields → user overrides.
     // Deep-clone defaults to prevent Dataform's publish() from mutating nested objects (e.g. bigquery)
@@ -37,8 +46,8 @@ const createTable = (dataformPublish, userConfig, tableModule, options) => {
     const dataformTableConfig = utils.mergeDataformTableConfigurations(
         {
             ...JSON.parse(JSON.stringify(tableModule.defaultConfig.dataformTableConfig || {})),
-            name: `${tableModule.defaultTableName}_${dataset.replace('analytics_', '')}`,
-            schema: dataset,
+            name: naming.name,
+            schema: naming.schema,
             columns: tableModule.getColumnDescriptions(mergedConfig),
         },
         userConfig.dataformTableConfig

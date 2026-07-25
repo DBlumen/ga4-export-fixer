@@ -24,6 +24,9 @@ const getLastPartitionDate = (config) => {
 
 // Define the date range start for incremental and full refresh
 const getDateRangeStart = (config) => {
+  // The partition/date column of the output table. Defaults to the GA4 `event_date`;
+  // other table modules (e.g. Google Ads, whose column is `date`) override via config.dateColumn.
+  const dateColumn = config.dateColumn || constants.DATE_COLUMN;
   if (config.incremental) {
     // if an incremental start override is provided, use it
     if (config.preOperations.incrementalStartOverride) {
@@ -33,21 +36,21 @@ const getDateRangeStart = (config) => {
     // otherwise, use the default logic
     return `with days as (
   select
-    ${constants.DATE_COLUMN},
+    ${dateColumn},
     min(data_is_final) as data_is_final
   from
     ${config.self}
   where
     -- the scan is relative to the last partition date in the table
     -- takes into account cases where table updates have fallen behind
-    ${constants.DATE_COLUMN} > ${constants.LAST_PARTITION_DATE_VARIABLE}-${config.preOperations.numberOfPreviousDaysToScan}
+    ${dateColumn} > ${constants.LAST_PARTITION_DATE_VARIABLE}-${config.preOperations.numberOfPreviousDaysToScan}
   group by
-    ${constants.DATE_COLUMN}
+    ${dateColumn}
 )
 select
   coalesce(
-    (select max(${constants.DATE_COLUMN})+1 from days where data_is_final = true),
-    (select min(${constants.DATE_COLUMN}) from days where data_is_final = false)
+    (select max(${dateColumn})+1 from days where data_is_final = true),
+    (select min(${dateColumn}) from days where data_is_final = false)
   ) as ${constants.DATE_RANGE_START_VARIABLE}`;
   } else {
     const dateRangeStartFullRefresh = config.test ? config.testConfig.dateRangeStart : config.preOperations.dateRangeStartFullRefresh;
@@ -146,7 +149,8 @@ const getDateRangeEnd = (config) => {
 };
 
 const deleteNonFinalRows = (config) => {
-  return `delete from ${config.self} where ${constants.DATE_COLUMN} >= ${constants.DATE_RANGE_START_VARIABLE} and ${constants.DATE_COLUMN} <= ${constants.DATE_RANGE_END_VARIABLE};`;
+  const dateColumn = config.dateColumn || constants.DATE_COLUMN;
+  return `delete from ${config.self} where ${dateColumn} >= ${constants.DATE_RANGE_START_VARIABLE} and ${dateColumn} <= ${constants.DATE_RANGE_END_VARIABLE};`;
 };
 
 const createSchemaLockTable = (config) => {

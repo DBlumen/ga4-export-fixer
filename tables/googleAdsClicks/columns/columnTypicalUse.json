@@ -1,0 +1,16 @@
+{
+  "gclid": "Join to GA4 sessions/events on gclid to attribute Google Ads campaign context to on-site behavior and conversions.",
+  "date": "Partition column; filter and group by day.",
+  "campaign_id": "Group ad clicks by campaign; join to other Google Ads tables.",
+  "campaign_name": "Human-readable campaign label for dashboards.",
+  "ad_group_id": "Group ad clicks by ad group.",
+  "ad_group_name": "Human-readable ad group label for dashboards.",
+  "keyword": "Attribute the click to the triggering keyword.",
+  "keyword_match_type": "Segment clicks by keyword match type.",
+  "ad_network_type": "Split clicks by ad network.",
+  "click_type": "Distinguish click types (e.g. sitelink vs headline clicks).",
+  "device": "Compare click volume across devices.",
+  "clicks": "Count clicks; typically 1 per row at gclid grain.",
+  "data_is_final": "Filter to data_is_final = true for stable historical joins.",
+  "row_inserted_timestamp": "Audit/debugging; identify when a row was last written."
+}
