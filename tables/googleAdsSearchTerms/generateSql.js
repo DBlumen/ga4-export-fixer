@@ -28,14 +28,34 @@ const OPTIONAL_DIMENSIONS = {
     ad_network_type: { select: 'segments_ad_network_type',  group: 'segments_ad_network_type' },
 };
 
-// Metric columns (always aggregated). ctr / conversion_rate are derived from the sums
-// so they remain correct at whatever grain the included dimensions imply.
+// Metric columns (always aggregated). Rates / cost-efficiency metrics are derived
+// from the sums so they remain correct at whatever grain the included dimensions
+// imply. Cost is denominated in micros in the source (÷ 1e6 → account currency);
+// CPM is cost per thousand impressions (micros ÷ impressions ÷ 1000 → currency).
 const METRICS = [
-    { name: 'impressions',     expr: 'sum(metrics_impressions)' },
-    { name: 'clicks',          expr: 'sum(metrics_clicks)' },
-    { name: 'ctr',             expr: 'safe_divide(sum(metrics_clicks), sum(metrics_impressions))' },
-    { name: 'conversions',     expr: 'sum(metrics_conversions)' },
-    { name: 'conversion_rate', expr: 'safe_divide(sum(metrics_conversions), sum(metrics_clicks))' },
+    { name: 'impressions',                   expr: 'sum(metrics_impressions)' },
+    { name: 'clicks',                        expr: 'sum(metrics_clicks)' },
+    { name: 'ctr',                           expr: 'safe_divide(sum(metrics_clicks), sum(metrics_impressions))' },
+    { name: 'conversions',                   expr: 'sum(metrics_conversions)' },
+    { name: 'conversion_rate',               expr: 'safe_divide(sum(metrics_conversions), sum(metrics_clicks))' },
+    { name: 'cost',                          expr: 'sum(metrics_cost_micros) / 1000000' },
+    { name: 'cost_per_click',                expr: 'safe_divide(sum(metrics_cost_micros), sum(metrics_clicks)) / 1000000' },
+    { name: 'cost_per_thousand_impressions', expr: 'safe_divide(sum(metrics_cost_micros), sum(metrics_impressions)) / 1000' },
+    { name: 'cost_per_conversion',           expr: 'safe_divide(sum(metrics_cost_micros), sum(metrics_conversions)) / 1000000' },
+    { name: 'conversion_value',              expr: 'sum(metrics_conversions_value)' },
+    { name: 'roas',                          expr: 'safe_divide(sum(metrics_conversions_value), sum(metrics_cost_micros) / 1000000)' },
+];
+
+// Cost / value metrics. When any of these is included, the report carries a
+// `currency` dimension (from the Customer snapshot) so the money columns are
+// interpretable; when all are excluded, currency is dropped too.
+const COST_COLUMNS = [
+    'cost',
+    'cost_per_click',
+    'cost_per_thousand_impressions',
+    'cost_per_conversion',
+    'conversion_value',
+    'roas',
 ];
 
 const SUPPORTED_EXTRA_DIMENSIONS = Object.keys(OPTIONAL_DIMENSIONS);
@@ -57,6 +77,7 @@ const _generateGoogleAdsSearchTermsSQL = (mergedConfig) => {
     const campaignTable = helpers.googleAdsSourceTable(source, 'Campaign');
     const adGroupTable = helpers.googleAdsSourceTable(source, 'AdGroup');
     const keywordTable = helpers.googleAdsSourceTable(source, 'Keyword');
+    const customerTable = helpers.googleAdsSourceTable(source, 'Customer');
     const statsTable = helpers.googleAdsSourceTable(source, 'SearchQueryStats');
 
     const latest = helpers.googleAdsLatestSnapshotFilter;
@@ -90,11 +111,24 @@ const _generateGoogleAdsSearchTermsSQL = (mergedConfig) => {
         'group by': 'kw_key',
     };
 
+    // Currency is only meaningful alongside cost columns. When any cost column is
+    // included, pull the account currency from the latest Customer snapshot (one row)
+    // and carry it as a dimension; otherwise omit both the CTE and the column.
+    const costPresent = COST_COLUMNS.some(name => !excludedColumns.includes(name));
+    const customerStep = {
+        name: 'customer',
+        select: { columns: { currency: 'any_value(customer_currency_code)' } },
+        from: customerTable,
+        where: latest,
+    };
+
     // Assemble the included dimensions: default dimensions minus excluded ones, then any
-    // opted-in optional segment dimensions (in the order the user listed them).
+    // opted-in optional segment dimensions (in the order the user listed them), then
+    // currency (constant per account, so it does not change the grain) when cost is present.
     const includedDimensions = [
         ...DEFAULT_DIMENSIONS.filter(d => !excludedColumns.includes(d.name)),
         ...extraDimensions.map(name => ({ name, ...OPTIONAL_DIMENSIONS[name] })),
+        ...(costPresent ? [{ name: 'currency', select: 'currency', group: 'currency' }] : []),
     ];
 
     // Build the final SELECT columns: dimensions, then summed metrics, then flags.
@@ -122,12 +156,19 @@ const _generateGoogleAdsSearchTermsSQL = (mergedConfig) => {
             { type: 'left', table: 'campaigns', on: 'using(campaign_id)' },
             { type: 'left', table: 'ad_groups', on: 'using(ad_group_id)' },
             { type: 'left', table: 'keywords', on: `on keywords.kw_key = ${helpers.googleAdsKeywordKeyFromStats()}` },
+            ...(costPresent ? [{ type: 'cross', table: 'customer' }] : []),
         ],
         where: helpers.googleAdsDateFilter(mergedConfig),
         'group by': groupByClause,
     };
 
-    const packageSteps = [campaignsStep, adGroupsStep, keywordsStep, reportStep];
+    const packageSteps = [
+        campaignsStep,
+        adGroupsStep,
+        keywordsStep,
+        ...(costPresent ? [customerStep] : []),
+        reportStep,
+    ];
 
     // Append user customSteps (last one becomes the final SELECT), guarding reserved names.
     const customSteps = mergedConfig.customSteps ?? [];
@@ -146,4 +187,4 @@ const _generateGoogleAdsSearchTermsSQL = (mergedConfig) => {
     return utils.queryBuilder([...packageSteps, ...customSteps]);
 };
 
-module.exports = { _generateGoogleAdsSearchTermsSQL, PROTECTED_COLUMNS, SUPPORTED_EXTRA_DIMENSIONS };
+module.exports = { _generateGoogleAdsSearchTermsSQL, PROTECTED_COLUMNS, SUPPORTED_EXTRA_DIMENSIONS, COST_COLUMNS };

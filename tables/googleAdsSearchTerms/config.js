@@ -22,6 +22,9 @@ const googleAdsSearchTermsConfig = {
     },
     // omit any default dimension or metric column. Dropping a dimension rolls the
     // report up to a coarser grain (metrics re-summed); dropping a metric removes it.
+    // Cost / value columns (cost, cost_per_click, cost_per_thousand_impressions,
+    // cost_per_conversion, conversion_value, roas) are on by default; excluding all of
+    // them also drops the currency column.
     excludedColumns: [],
     // opt-in optional segment dimensions to break the grain down further.
     // Supported: 'device', 'ad_network_type'. Empty = aggregate across them.

@@ -155,5 +155,53 @@ test('getTableDescription returns a non-empty string mentioning the table', () =
     assert.ok(typeof desc === 'string' && desc.includes('Google Ads Search Terms'), 'table description');
 });
 
+console.log('\n7. Cost & currency\n');
+
+const ALL_COST = ['cost', 'cost_per_click', 'cost_per_thousand_impressions', 'cost_per_conversion', 'conversion_value', 'roas'];
+
+test('cost / value metrics are emitted by default with the correct expressions', () => {
+    const sql = mod.generateSql(baseConfig());
+    assert.ok(sql.includes('sum(metrics_cost_micros) / 1000000 as cost'), 'cost from micros');
+    assert.ok(sql.includes('safe_divide(sum(metrics_cost_micros), sum(metrics_clicks)) / 1000000 as cost_per_click'), 'CPC');
+    assert.ok(sql.includes('safe_divide(sum(metrics_cost_micros), sum(metrics_impressions)) / 1000 as cost_per_thousand_impressions'), 'CPM');
+    assert.ok(sql.includes('safe_divide(sum(metrics_cost_micros), sum(metrics_conversions)) / 1000000 as cost_per_conversion'), 'cost per conversion');
+    assert.ok(sql.includes('sum(metrics_conversions_value) as conversion_value'), 'conversion value');
+    assert.ok(sql.includes('safe_divide(sum(metrics_conversions_value), sum(metrics_cost_micros) / 1000000) as roas'), 'roas');
+});
+
+test('currency is emitted (via a Customer CTE cross join) when cost is present', () => {
+    const sql = mod.generateSql(baseConfig());
+    assert.ok(sql.includes('customer as ('), 'customer CTE present');
+    assert.ok(sql.includes('any_value(customer_currency_code) as currency'), 'currency selected from Customer snapshot');
+    assert.ok(sql.includes('`proj.ads_ds.ads_Customer_1234567890`'), 'Customer transfer table referenced');
+    assert.ok(sql.includes('cross join\n  customer'), 'customer cross joined');
+    assert.ok(sql.includes('currency,'), 'currency in the select');
+    assert.ok(finalGroupBy(sql).includes('currency'), 'currency in the final group by');
+});
+
+test('excluding all cost columns drops currency and the Customer CTE', () => {
+    const sql = mod.generateSql(baseConfig({ excludedColumns: ALL_COST }));
+    for (const c of ALL_COST) assert.ok(!sql.includes(` as ${c}`), `${c} dropped`);
+    assert.ok(!sql.includes('customer as ('), 'no Customer CTE');
+    assert.ok(!sql.includes('cross join'), 'no cross join');
+    assert.ok(!sql.includes('as currency'), 'currency dropped');
+    assert.ok(!/\bcurrency\b/.test(finalGroupBy(sql)), 'currency not in group by');
+});
+
+test('excluding a single cost column keeps currency and the other cost columns', () => {
+    const sql = mod.generateSql(baseConfig({ excludedColumns: ['roas'] }));
+    assert.ok(!sql.includes('as roas'), 'roas dropped');
+    assert.ok(sql.includes('as cost'), 'cost kept');
+    assert.ok(sql.includes('as conversion_value'), 'conversion_value kept');
+    assert.ok(sql.includes('customer as ('), 'currency still present (some cost remains)');
+});
+
+test('cost / currency columns are documented (all three column JSONs)', () => {
+    const descs = mod.getColumnDescriptions(baseConfig());
+    for (const c of [...ALL_COST, 'currency']) {
+        assert.ok(descs[c], `${c} has a description`);
+    }
+});
+
 console.log(`\n${'='.repeat(50)}\ngoogleAdsSearchTerms: ${passed} passed, ${failed} failed\n${'='.repeat(50)}`);
 if (failed > 0) process.exit(1);

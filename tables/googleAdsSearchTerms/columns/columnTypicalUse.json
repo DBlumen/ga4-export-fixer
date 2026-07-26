@@ -15,6 +15,13 @@
   "ctr": "Headline efficiency metric for search terms and keywords.",
   "conversions": "Outcome metric; numerator for conversion rate.",
   "conversion_rate": "Efficiency metric for turning clicks into conversions.",
+  "currency": "Unit for all cost / value columns; group or filter when combining multiple accounts.",
+  "cost": "Headline spend metric; budget pacing and cost analysis.",
+  "cost_per_click": "Bid efficiency; compare CPC across keywords, ad groups, campaigns.",
+  "cost_per_thousand_impressions": "Reach efficiency (CPM); compare impression costs.",
+  "cost_per_conversion": "Acquisition cost (CPA); key spend-efficiency metric for optimization.",
+  "conversion_value": "Revenue/value attributed to conversions; numerator for ROAS.",
+  "roas": "Return on ad spend; core profitability metric for budget decisions.",
   "data_is_final": "Filter to data_is_final = true for stable historical reporting; recent rows may still change.",
   "row_inserted_timestamp": "Audit/debugging; identify when a row was last written."
 }

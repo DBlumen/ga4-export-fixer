@@ -31,6 +31,7 @@ const getTableDescriptionSections = (config) => {
         '- Incremental updates: non-final (recent) rows are re-processed on every run.',
         `- data_is_final threshold: ${config.dataIsFinal.dayThreshold} days.`,
         '- Intended for joining to GA4 on gclid (e.g. ga4_events_enhanced) for cross-source attribution.',
+        '- No cost/spend columns: the Google Ads transfer exposes no cost at gclid (click_view) grain. Use google_ads_search_terms for spend, joined by campaign / ad group / keyword.',
     ].join('\n'));
 
     if (config.excludedColumns && config.excludedColumns.length > 0) {

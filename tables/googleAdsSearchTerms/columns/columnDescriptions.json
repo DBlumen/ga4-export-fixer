@@ -15,6 +15,13 @@
   "ctr": "Click-through rate, derived as sum(clicks) / sum(impressions) at the report grain.",
   "conversions": "Total conversions (may be fractional; Google Ads attributes fractional conversions), summed to the report grain.",
   "conversion_rate": "Conversion rate, derived as sum(conversions) / sum(clicks) at the report grain.",
+  "currency": "ISO currency code of the account (customer_currency_code), the unit for all cost / value columns. Present only when at least one cost column is included.",
+  "cost": "Total ad spend in account currency, derived as sum(metrics_cost_micros) / 1e6 at the report grain.",
+  "cost_per_click": "Average cost per click (CPC) in account currency, derived as sum(cost_micros) / sum(clicks) / 1e6.",
+  "cost_per_thousand_impressions": "Average cost per thousand impressions (CPM) in account currency, derived as sum(cost_micros) / sum(impressions) / 1000.",
+  "cost_per_conversion": "Average cost per conversion in account currency, derived as sum(cost_micros) / sum(conversions) / 1e6.",
+  "conversion_value": "Total conversion value in account currency, summed to the report grain (sum(metrics_conversions_value)).",
+  "roas": "Return on ad spend, derived as sum(conversion_value) / cost at the report grain.",
   "data_is_final": "TRUE when the row's date is older than the configured refresh window and is not expected to change; FALSE for recent rows still subject to backfill.",
   "row_inserted_timestamp": "Timestamp when this row was written by the pipeline run."
 }

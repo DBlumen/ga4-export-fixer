@@ -25,6 +25,8 @@ const getTableDescriptionSections = (config) => {
         '- campaign_name / ad_group_name / keyword: names from the latest dimension snapshots.',
         '- search_term: the actual user query; keyword is the bidded keyword it matched.',
         '- impressions, clicks, ctr, conversions, conversion_rate: core performance metrics (ctr and conversion_rate derived).',
+        '- cost, cost_per_click, cost_per_thousand_impressions, cost_per_conversion, conversion_value, roas: spend / efficiency metrics (cost from micros; the rest derived from sums).',
+        '- currency: account currency for the cost columns; present only when at least one cost column is included.',
         '- data_is_final: false for recent days still subject to Google Ads backfill.',
     ].join('\n'));
 
@@ -34,6 +36,7 @@ const getTableDescriptionSections = (config) => {
         '- Incremental updates: non-final (recent) rows are re-processed on every run.',
         `- data_is_final threshold: ${config.dataIsFinal.dayThreshold} days.`,
         '- Aggregated: metrics are summed to the grain of the included dimensions. Excluding a dimension rolls the report up (metrics re-summed); excluding a metric drops it.',
+        '- Cost / value metrics are on by default; excluding all of them also drops the currency column.',
         '- Optional segment breakdowns (device, ad_network_type) via config.extraDimensions.',
     ].join('\n'));
 

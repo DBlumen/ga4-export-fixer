@@ -44,6 +44,9 @@ jspm_packages/
 # Test environment files
 tests/.env
 
+# Local, personal working notes (never committed)
+/LOCAL_NOTES.md
+
 # Service account keys (never commit these!)
 *.json
 !package.json

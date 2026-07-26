@@ -15,6 +15,13 @@
   "ctr": { "source": "derived", "note": "safe_divide(sum(metrics_clicks), sum(metrics_impressions))" },
   "conversions": { "source": "google_ads_export", "note": "sum(SearchQueryStats.metrics_conversions) at the report grain" },
   "conversion_rate": { "source": "derived", "note": "safe_divide(sum(metrics_conversions), sum(metrics_clicks))" },
+  "currency": { "source": "derived", "note": "any_value(Customer.customer_currency_code) from the latest Customer snapshot; included only when a cost column is present" },
+  "cost": { "source": "derived", "note": "sum(SearchQueryStats.metrics_cost_micros) / 1000000" },
+  "cost_per_click": { "source": "derived", "note": "safe_divide(sum(metrics_cost_micros), sum(metrics_clicks)) / 1000000" },
+  "cost_per_thousand_impressions": { "source": "derived", "note": "safe_divide(sum(metrics_cost_micros), sum(metrics_impressions)) / 1000" },
+  "cost_per_conversion": { "source": "derived", "note": "safe_divide(sum(metrics_cost_micros), sum(metrics_conversions)) / 1000000" },
+  "conversion_value": { "source": "google_ads_export", "note": "sum(SearchQueryStats.metrics_conversions_value) at the report grain" },
+  "roas": { "source": "derived", "note": "safe_divide(sum(metrics_conversions_value), sum(metrics_cost_micros) / 1000000)" },
   "data_is_final": { "source": "derived", "note": "date older than the refresh-window day threshold" },
   "row_inserted_timestamp": { "source": "derived", "note": "current_timestamp() at write time" }
 }
